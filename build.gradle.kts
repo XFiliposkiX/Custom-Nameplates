@@ -14,6 +14,7 @@ subprojects {
 
     repositories {
         mavenCentral()
+        maven("https://repo.loohpjames.com/repository/")
     }
 
     tasks.processResources {
