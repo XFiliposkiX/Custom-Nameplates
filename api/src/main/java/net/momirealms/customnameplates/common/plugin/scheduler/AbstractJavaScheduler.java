@@ -25,6 +25,7 @@
 
 package net.momirealms.customnameplates.common.plugin.scheduler;
 
+import net.momirealms.customnameplates.api.CustomNameplates;
 import net.momirealms.customnameplates.common.plugin.NameplatesPlugin;
 
 import java.lang.Thread.UncaughtExceptionHandler;
@@ -79,7 +80,14 @@ public abstract class AbstractJavaScheduler<T> implements SchedulerAdapter<T> {
 
     @Override
     public SchedulerTask asyncRepeating(Runnable task, long delay, long interval, TimeUnit unit) {
-        ScheduledFuture<?> future = this.scheduler.scheduleAtFixedRate(() -> this.worker.execute(task), delay, interval, unit);
+        ScheduledFuture<?> future = this.scheduler.scheduleAtFixedRate(() -> {
+            try {
+                this.worker.execute(task);
+            } catch (RuntimeException | Error e) {
+                plugin.getPluginLogger().severe("Failed to dispatch repeating task " + task.getClass().getName() + ". No further executions will be scheduled.", e);
+                throw e;
+            }
+        }, delay, interval, unit);
         return new AsyncTask(future);
     }
 
@@ -96,7 +104,7 @@ public abstract class AbstractJavaScheduler<T> implements SchedulerAdapter<T> {
     private void reportRunningTasks(Predicate<Thread> predicate) {
         Thread.getAllStackTraces().forEach((thread, stack) -> {
             if (predicate.test(thread)) {
-                this.plugin.getPluginLogger().warn("Thread " + thread.getName() + " is blocked, and may be the reason for the slow shutdown!\n" +
+                CustomNameplates.getInstance().getPluginLogger().warn("Thread " + thread.getName() + " is blocked, and may be the reason for the slow shutdown!\n" +
                         Arrays.stream(stack).map(el -> "  " + el).collect(Collectors.joining("\n"))
                 );
             }
@@ -115,10 +123,10 @@ public abstract class AbstractJavaScheduler<T> implements SchedulerAdapter<T> {
         }
     }
 
-    private final class ExceptionHandler implements UncaughtExceptionHandler {
+    private static final class ExceptionHandler implements UncaughtExceptionHandler {
         @Override
         public void uncaughtException(Thread t, Throwable e) {
-            AbstractJavaScheduler.this.plugin.getPluginLogger().warn("Thread " + t.getName() + " threw an uncaught exception", e);
+            CustomNameplates.getInstance().getPluginLogger().warn("Thread " + t.getName() + " threw an uncaught exception", e);
         }
     }
 }

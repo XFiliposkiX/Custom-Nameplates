@@ -3,7 +3,7 @@ import org.gradle.kotlin.dsl.register
 import xyz.jpenilla.runpaper.task.RunServer
 
 plugins {
-    id("xyz.jpenilla.run-paper") version "3.0.2"
+    id("xyz.jpenilla.run-paper") version "3.1.0"
 }
 
 repositories {
@@ -13,6 +13,7 @@ repositories {
     maven("https://repo.papermc.io/repository/maven-public/") // paper
     maven("https://s01.oss.sonatype.org/content/repositories/snapshots/")
     maven("https://hub.spigotmc.org/nexus/content/repositories/snapshots/") // spigot
+    maven("https://repo.momirealms.net/releases/")
 }
 
 dependencies {
@@ -24,18 +25,26 @@ dependencies {
 
     compileOnly("dev.folia:folia-api:${rootProject.properties["paper_version"]}-R0.1-SNAPSHOT")
     compileOnly("me.clip:placeholderapi:${rootProject.properties["placeholder_api_version"]}")
+    compileOnly("com.mojang:datafixerupper:10.0.21")
+    compileOnly("com.mojang:brigadier:${rootProject.properties["mojang_brigadier_version"]}")
 
     // YAML
-    compileOnly("dev.dejvokep:boosted-yaml:${rootProject.properties["boosted_yaml_version"]}")
+    compileOnly(files(rootProject.file("api/libs/boosted-yaml-${rootProject.properties["boosted_yaml_version"]}.jar")))
 
     // Adventure
     implementation("net.kyori:adventure-api:${rootProject.properties["adventure_bundle_version"]}")
     implementation("net.kyori:adventure-text-minimessage:${rootProject.properties["adventure_bundle_version"]}")
-    implementation("net.kyori:adventure-platform-bukkit:${rootProject.properties["adventure_platform_version"]}")
     implementation("net.kyori:adventure-text-serializer-gson:${rootProject.properties["adventure_bundle_version"]}") {
         exclude("com.google.code.gson", "gson")
     }
     implementation("net.kyori:adventure-text-serializer-json-legacy-impl:${rootProject.properties["adventure_bundle_version"]}")
+    implementation("net.kyori:adventure-text-serializer-legacy:${project.properties["adventure_bundle_version"]}")
+
+    implementation("net.momirealms:sparrow-reflection:0.34")
+    implementation("net.momirealms:sparrow-nbt:0.26")
+    implementation("net.momirealms:sparrow-nbt-codec:0.26")
+    implementation("net.momirealms:sparrow-nbt-legacy-codec:0.26")
+    implementation("net.momirealms:sparrow-nbt-parser:0.26")
 
     // BStats
     compileOnly("org.bstats:bstats-bukkit:${rootProject.properties["bstats_version"]}")
@@ -45,7 +54,7 @@ dependencies {
     compileOnly("org.incendo:cloud-minecraft-extras:${rootProject.properties["cloud_minecraft_extras_version"]}")
     compileOnly("org.incendo:cloud-paper:${rootProject.properties["cloud_paper_version"]}")
     // Netty
-    compileOnly("io.netty:netty-all:4.1.117.Final")
+    compileOnly("io.netty:netty-all:${rootProject.properties["netty_version"]}")
 }
 
 tasks {
@@ -67,6 +76,8 @@ tasks {
         relocate("com.github.benmanes.caffeine", "net.momirealms.customnameplates.libraries.caffeine")
         relocate("net.objecthunter.exp4j", "net.momirealms.customnameplates.libraries.exp4j")
         relocate("redis.clients.jedis", "net.momirealms.customnameplates.libraries.jedis")
+        relocate("net.momirealms.sparrow.reflection", "net.momirealms.customnameplates.libraries.reflection")
+        relocate("net.momirealms.sparrow.nbt", "net.momirealms.customnameplates.libraries.nbt")
     }
 }
 
